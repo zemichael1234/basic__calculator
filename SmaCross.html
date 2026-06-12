@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>calculator</title>
+</head>
+<body>
+
+  <style>
+    .mm{
+      display: flex;
+      justify-content: center;
+    }
+    .main{
+      background: black;
+      height: 550px;
+      width: 350px;
+      border-radius: 25px;
+    }
+    .result{
+      height: 30%;
+      width: 100%;
+      border-radius: 25px;
+      display: flex;
+      justify-content: end;
+      align-items: end;
+    }
+    
+    .cont{
+      display: flex;
+      justify-content: center;
+      align-content: center;
+
+      width: 100%;
+      height: 70%;
+      border-radius: 25px;
+    }
+    
+    .list_of_buttons{
+      height: 90%;
+      width: 90%;
+      display: grid;
+      grid-template-columns:1fr 1fr 1fr 0.9fr;
+      grid-template-rows:1fr 1fr 1fr 1fr 1fr;
+
+    }
+    .overal{
+      font-size: 25px;
+      height: 68px;
+      width: 68px;
+      border-radius: 50%;
+      margin: 3px;
+      color: white;
+    }
+    .compon{
+      background: gray;
+    }
+    .oper{
+      background: orange;
+    }
+    .numb{
+      background: #3C3A46;
+    }
+    .tsuf{
+      color: white;
+      margin-right: 35px;
+      font-size: 50px;
+    }
+
+  </style>
+
+  <div class="mm">
+    <div class="main">
+
+      <div class="result">
+        <span id="result_answer" class="tsuf"></span>
+      </div>
+
+      <div class="cont">
+        <div class="list_of_buttons">
+          <button class="overal compon">r</button>
+          <button class="overal compon">AC</button>
+          <button class="overal compon">%</button>
+          <button class="overal oper">/</button>
+          <button class="overal numb">7</button>
+          <button class="overal numb">8</button>
+          <button class="overal numb">9</button>
+          <button class="overal oper">×</button>
+          <button class="overal numb">4</button>
+          <button class="overal numb">5</button>
+          <button class="overal numb">6</button>
+          <button class="overal oper">-</button>
+          <button class="overal numb">1</button>
+          <button class="overal numb">2</button>
+          <button class="overal numb">3</button>
+          <button class="overal oper">+</button>
+          <button class="overal numb">+/-</button>
+          <button class="overal numb">0</button>
+          <button class="overal numb">.</button>
+          <button class="overal oper">=</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mels = document.getElementById('result_answer');
+    mels.innerText = 0
+    let but = document.getElementsByClassName('overal');
+
+    let letters=''
+    let b=0;
+    
+    function hoi(as){
+        let r = []
+        for (let i in as){
+            if (as[i] == '('){
+                r.push(i)
+            }
+        }
+        let newstr = as.substring(r[0],as.length)
+        let news = (newstr.replaceAll('(','').replaceAll(')','').replaceAll('-',''));
+
+        let nold = as.substring(0,r[0])
+        return (nold+news)
+    }
+
+
+
+    function smh(ev){
+      if (ev.target.innerText === 'r'){
+        letters_sub = letters.substring(0,letters.length-1)
+        letters = letters_sub
+      }
+
+      else if(ev.target.innerText === '-' || ev.target.innerText === '+' || ev.target.innerText === '×'|| ev.target.innerText === '/'||ev.target.innerText === '%'){
+        if (letters[letters.length-1] === '-'|| letters[letters.length-1] === '/'|| letters[letters.length-1] === '+'|| letters[letters.length-1] === '×'){
+          console.log('cant insert a letter')
+        }else{
+          letters+=(ev.target.innerText)
+        }
+
+      }
+
+      else if(ev.target.innerText === 'AC'){
+        mels.innerText = 0
+        letters=''
+        return;
+      }
+
+      else if(ev.target.innerText === '+/-'){
+        let p=[]
+        for (let o in letters){
+            if (letters[o] == '×' || letters[o] == '/' || letters[o] == '-'|| letters[o] == '+'){
+                p.push(o)
+            }
+        }
+        let h = p[p.length-1]
+        let f = letters.substring(Number(h)+1,letters[letters.length])
+        let comb = '(-'+f+')'
+        let befo  = letters.substring(0,Number(h)+1);
+        let andl = befo+comb
+        let before_nor = befo
+        console.log(f,'bnnn')
+        b++;
+        if (b%2==0){
+          letters = hoi(letters)
+        }else{
+          letters = andl;
+        }
+      }
+
+      else if (ev.target.innerText === '='){
+        let gene = combined(letters);
+        console.log(letters,'lettersll')
+        let newletter = gene.replaceAll('×','*');
+        let answerr = eval(newletter);
+        letters = String(answerr);
+        console.log(letters,'llli')
+      }
+
+      else if(ev.target.innerText === '%'){
+        if (letters[letters.length-1] === '%'){
+          console.log('ctn');
+        }
+      }
+
+      else if (ev.target.innerText === '.'){
+        if (letters[letters.length-1] === '.'){
+          console.log('ctn');
+        }else{
+          letters+=(ev.target.innerText)
+        }
+      }
+
+      else{
+        if (letters[letters.length-1] === '%'){
+          return;
+        }
+        
+        letters+=(ev.target.innerText);
+      }
+
+      mels.innerText = letters
+      console.log(ev.target.innerText,letters,'l')
+    }
+
+    for (let butts=0;butts<but.length;butts++){
+      (but[butts]).addEventListener('click',smh)
+    }
+
+    function combined(leter){
+        function calculate(nnumber){
+            let s = []
+            for (let i in nnumber){
+                if (nnumber[i] == '%'){
+                    s.push(i)
+                }
+            }
+            console.log(s)
+            let num = nnumber.replaceAll('%','')
+            return num*(0.01**s.length);
+        }
+        function thesplut(ui){
+            let newstr = ui.replaceAll('×',' ').replaceAll('/',' ').replaceAll('+',' ').replaceAll('-',' ')
+            let as = newstr.split(' ');
+            return (as)
+        }
+
+        let lili = thesplut(leter)
+        let fd = []
+        for (let k in leter){
+            if (leter[k] === '×'||leter[k] === '/'||leter[k] === '+'||leter[k] === '-'){
+                fd.push([k,leter[k]])
+            }
+        }
+        let reallength = lili.length > fd.length ? lili.length : fd.length;
+        let knw = []
+        for (let w = 0; w < reallength; w++) {
+          knw.push(calculate(lili[w]));
+          if (fd[w]) {
+              knw.push(fd[w][1]);
+          }
+        }
+        let mm = (knw.join(''))
+        return mm
+    }
+
+  </script>
+</body>
+</html>
+
+
+
+
